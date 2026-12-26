@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Poupe.me</title>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <p class="logo">poupe<span>.me</span></p>
+
+        {% if not meta %}
+            <div class="card">
+                <p class="ilustracao">🐷💰</p>
+                <h1>Seu Objetivo</h1>
+                <p>Quanto você quer juntar?</p>
+                <form method="post">
+                    <label for="meta">R$</label>
+                    <input type="number" id="meta" name="meta" min="1" required>
+                    <button type="submit">Começar</button>
+                </form>
+            </div>
+        {% elif concluido %}
+            <div class="card-destaque">
+                <h1>🎉 Você poupou!</h1>
+                <p class="total-destaque">R$ {{ total }}</p>
+                <form method="post" action="/refazer" class="form-inline">
+                    <button type="submit" class="btn-claro">Faça de novo</button>
+                </form>
+                <form method="post" action="/reiniciar" class="form-inline">
+                    <button type="submit" class="btn-destaque">Faça mais</button>
+                </form>
+            </div>
+        {% else %}
+            <div class="card-destaque">
+                <p class="progresso-texto">Progresso: <strong>R$ {{ guardado }}</strong> de R$ {{ total }} ({{ percentual }}%)</p>
+                <div class="barra">
+                    <div class="barra-preenchida" style="width: {{ percentual }}%;"></div>
+                </div>
+                <p>Sobra (saldo): <strong>R$ {{ saldo }}</strong></p>
+                <form method="post" action="/depositar">
+                    <label for="deposito">Depositar R$</label>
+                    <input type="number" id="deposito" name="deposito" min="1" required>
+                    <button type="submit" class="btn-claro">Depositar</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Quadrados para marcar</h2>
+                <div class="cartela">
+                    {% for numero in numeros if numero not in marcados %}
+                        <form method="post" action="/marcar/{{ numero }}">
+                            <button type="submit" class="quadradinho para-marcar">{{ numero }}</button>
+                        </form>
+                    {% else %}
+                        <p class="vazio">Nenhum quadradinho esperando.</p>
+                    {% endfor %}
+                </div>
+
+                <h2>Quadrados marcados</h2>
+                <p class="vazio">Clique num quadradinho marcado para desmarcar.</p>
+                <div class="cartela">
+                    {% for numero in marcados | sort %}
+                        <form method="post" action="/desmarcar/{{ numero }}">
+                            <button type="submit" class="quadradinho marcado">{{ numero }}</button>
+                        </form>
+                    {% else %}
+                        <p class="vazio">Nenhum quadradinho marcado ainda.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <form method="post" action="/reiniciar">
+                <button type="submit">Reiniciar para nova meta</button>
+            </form>
+        {% endif %}
+    </div>
+
+    {% if concluido %}
+        <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+        <script>confetti({ particleCount: 180, spread: 80, origin: { y: 0.6 } });</script>
+    {% endif %}
+</body>
+</html>
